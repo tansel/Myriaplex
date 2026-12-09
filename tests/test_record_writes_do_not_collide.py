@@ -15,7 +15,8 @@ sys.path.insert(0, str(ROOT))
 
 
 def test_record_names_carry_a_timestamp_and_a_tag():
-    src = (ROOT / "myriaplex" / "train.py").read_text()
+    import myriaplex.train
+    src = pathlib.Path(myriaplex.train.__file__).read_text()
     body = src[src.index("def write_record"):]
     assert re.search(r"strftime|utcnow|now\(", body), (
         "record names no longer carry a timestamp, so two concurrent runs "

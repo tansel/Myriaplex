@@ -34,7 +34,10 @@ class _Exploit:
 
 
 def test_the_cli_does_not_unpickle_checkpoints():
-    src = (ROOT / "myriaplex" / "cli.py").read_text()
+    # The imported module, so this checks an installed package as well as a
+    # checkout.
+    import myriaplex.cli
+    src = pathlib.Path(myriaplex.cli.__file__).read_text()
     loads = re.findall(r"torch\.load\([^)]*\)", src, re.S)
     assert loads, "cli.py no longer loads a checkpoint; update this test"
     for call in loads:

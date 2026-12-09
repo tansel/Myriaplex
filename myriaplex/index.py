@@ -65,34 +65,54 @@ class ReferenceIndex:
         matrix of numbers nobody can trace.
         """
         import json
+        # Plain unicode arrays only, so the file loads without pickle. Indexes
+        # are distributed alongside checkpoints, and an index that needed
+        # pickle to open could run code on whoever opened it.
+        names = list(self.names)
         np.savez_compressed(
             path,
-            names=np.array(self.names, dtype=object),
+            names=np.array(names, dtype=str) if names else np.zeros(0, dtype="<U1"),
             matrix=self.matrix.astype(np.float32),
             embed_dim=np.int32(self.embed_dim),
-            n_enrolled=np.array([self.n_enrolled.get(n, 0) for n in self.names],
+            n_enrolled=np.array([self.n_enrolled.get(n, 0) for n in names],
                                 dtype=np.int64),
-            meta=np.array(json.dumps(meta or {}), dtype=object),
+            meta=np.array(json.dumps(meta or {}), dtype=str),
+            format=np.int32(2),
         )
 
     @classmethod
-    def load(cls, path: str) -> "ReferenceIndex":
+    def load(cls, path: str, trust: bool = False) -> "ReferenceIndex":
+        """Read an index without unpickling anything.
+
+        Indexes written before version 1.0.0 stored names as object arrays,
+        which numpy can only restore through pickle, and opening one is then
+        equivalent to running it. Those are refused unless `trust` is set,
+        which `myriaplex index upgrade` does for a file you made yourself.
+        """
         import json
-        # allow_pickle is required because the index stores variable-length
-        # strings as object arrays, and numpy can only restore those through
-        # pickle. That makes loading equivalent to trusting the file, so load a
-        # index only from somewhere you control. Unlike checkpoints these are
-        # generated locally rather than downloaded, which is why the weaker
-        # guarantee is accepted here. Changing it means changing the on-disk
-        # format and invalidating every existing index.
-        z = np.load(path, allow_pickle=True)
+        try:
+            z = np.load(path, allow_pickle=False)
+            names = [str(n) for n in z["names"]]
+            meta = json.loads(str(z["meta"])) if "meta" in z else {}
+        except ValueError as e:
+            if "allow_pickle" not in str(e):
+                raise
+            if not trust:
+                raise ValueError(
+                    f"{path} is an index in the old format, which needs pickle "
+                    f"to open and so could run code. If you built it yourself, "
+                    f"convert it once with: myriaplex index upgrade --index "
+                    f"{path} --out new.npz") from None
+            z = np.load(path, allow_pickle=True)
+            names = [str(n) for n in z["names"]]
+            meta = json.loads(str(z["meta"])) if "meta" in z else {}
         idx = cls(int(z["embed_dim"]))
-        idx.names = [str(n) for n in z["names"]]
+        idx.names = names
         m = np.asarray(z["matrix"], dtype=np.float32)
         idx._rows = [m[i] for i in range(m.shape[0])]
         counts = z["n_enrolled"] if "n_enrolled" in z else np.zeros(len(idx.names))
         idx.n_enrolled = {n: int(c) for n, c in zip(idx.names, counts)}
-        idx.meta = json.loads(str(z["meta"])) if "meta" in z else {}
+        idx.meta = meta
         if m.shape[0] != len(idx.names):
             raise ValueError(f"index at {path} has {m.shape[0]} rows for "
                              f"{len(idx.names)} names")

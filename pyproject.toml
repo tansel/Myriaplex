@@ -4,17 +4,27 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "myriaplex"
-version = "0.1.0"
-description = "Retrieval-based demultiplexing of raw nanopore signal"
+version = "1.0.0"
+description = "Retrieval-based demultiplexing of raw nanopore signal, with barcodes held in an editable index"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
 authors = [{ name = "Tansel Ersavas", email = "tansel@tansel.org" }]
-keywords = ["nanopore", "demultiplexing", "direct RNA", "retrieval"]
+keywords = ["nanopore", "demultiplexing", "barcoding", "direct RNA", "RNA004", "R10.4.1", "retrieval"]
 classifiers = [
   "Intended Audience :: Science/Research",
   "License :: OSI Approved :: Apache Software License",
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Environment :: GPU :: NVIDIA CUDA",
+  "Operating System :: POSIX :: Linux",
+  "Operating System :: MacOS",
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
   "Topic :: Scientific/Engineering :: Bio-Informatics",
 ]
 
@@ -25,10 +35,11 @@ dependencies = [
   "numpy>=1.24",
   "torch>=2.0",
   "pyyaml>=6.0",
+  "pod5>=0.3",
 ]
 
 [project.optional-dependencies]
-pod5 = ["pod5>=0.3"]
+fast5 = ["h5py>=3.0", "vbz-h5py-plugin>=1.0"]
 slow5 = ["pyslow5>=1.0"]
 dev = ["pytest>=7"]
 
@@ -36,7 +47,10 @@ dev = ["pytest>=7"]
 myriaplex = "myriaplex.cli:main"
 
 [project.urls]
+Homepage = "https://github.com/tansel/Myriaplex"
+Documentation = "https://github.com/tansel/Myriaplex#readme"
 Source = "https://github.com/tansel/Myriaplex"
+Issues = "https://github.com/tansel/Myriaplex/issues"
 
 [tool.setuptools.packages.find]
 include = ["myriaplex*"]

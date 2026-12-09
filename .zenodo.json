@@ -6,6 +6,7 @@
   ],
   "description": "Myriaplex demultiplexes raw nanopore signal by embedding each read and retrieving the nearest barcode from a reference index, instead of classifying it with a fixed softmax head. Barcodes are reference data rather than model parameters, so the index can be edited without retraining for barcodes of a chemistry the encoder has seen, and reads whose barcode is absent from the index can be rejected.",
   "license": "Apache-2.0",
+  "version": "1.0.0",
   "keywords": ["nanopore", "demultiplexing", "direct RNA", "retrieval"],
   "access_right": "open"
 }
