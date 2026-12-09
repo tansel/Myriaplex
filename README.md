@@ -1,5 +1,8 @@
 # Myriaplex
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25014909.svg)](https://doi.org/10.5281/zenodo.25014909)
+[![PyPI](https://img.shields.io/pypi/v/myriaplex)](https://pypi.org/project/myriaplex/)
+
 Retrieval-based demultiplexing of raw nanopore signal.
 
 Signal-space demultiplexers in current use are fixed-vocabulary classifiers:
@@ -271,10 +274,11 @@ them.
 
 ## Citing
 
-Cite the archived version you used; its DOI is on the
-[release page](https://github.com/tansel/Myriaplex/releases) and GitHub's "Cite
-this repository" button reads `CITATION.cff`. A manuscript describing the
-method is in preparation.
+Cite the archived version you used. Version 1.0.0 is
+[doi:10.5281/zenodo.25014909](https://doi.org/10.5281/zenodo.25014909);
+[doi:10.5281/zenodo.25014908](https://doi.org/10.5281/zenodo.25014908) always
+resolves to the newest version. GitHub's "Cite this repository" button reads
+`CITATION.cff`. A manuscript describing the method is in preparation.
 
 ## Licence
 

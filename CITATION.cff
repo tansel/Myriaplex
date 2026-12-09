@@ -6,6 +6,8 @@ authors:
   - family-names: Ersavas
     given-names: Tansel
 version: 1.0.0
+doi: 10.5281/zenodo.25014909
+date-released: 2026-12-10
 license: Apache-2.0
 repository-code: "https://github.com/tansel/Myriaplex"
 keywords:
