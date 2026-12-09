@@ -1,0 +1,79 @@
+# Phase 2: encoder and training.
+experiment: p2_encoder_training
+phase: 2
+
+data:
+  manifest: results/manifest.npz
+  # Phase 2 trains on the smallest labelled set available. 4 barcodes is the
+  # target; if classes do not separate here, nothing downstream works.
+  n_barcodes: 4
+
+split:
+  # Never read level. Phase 7 measures what that costs.
+  protocol: cross_run
+  seed: 0
+  fracs: [0.7, 0.15, 0.15]
+
+model:
+  # 192 to start. 256 is the fallback if this underfits at large vocabularies.
+  embed_dim: 192
+  stem_channels: 128
+  # Widen across the trunk, 128 to 512.
+  stage_channels: [128, 256, 512]
+  blocks_per_stage: 3
+  kernel_size: 5
+  # Dilation grows across the whole trunk, capped, so the receptive field
+  # covers the window. At 32 it reaches 10239 samples, which covers the 8192
+  # sample window with room to spare.
+  dilation_base: 2
+  max_dilation: 32
+  # Halve the frame count as channels widen. Measured on an A4000 at batch 64:
+  # 2.4x training throughput and 44% of peak memory at the same parameter
+  # count, because the wide stages stop running at full resolution. Runs before
+  # this change used (1, 1, 1); the record carries the config, so which is
+  # which is always recoverable.
+  stage_strides: [1, 2, 2]
+  dropout: 0.0
+  pool_bottleneck: 128
+
+head:
+  loss: subcenter_arcface
+  # Sub-centres absorb pore to pore and flow cell heterogeneity within a
+  # barcode class. If they do not help, that gets reported.
+  n_subcenters: 3
+  scale: 30.0
+  margin: 0.2
+  easy_margin: false
+
+# Used only with --episodic. Classes are redrawn every episode, so the encoder
+# never gets a fixed class list to lean on, and the loss optimises the same
+# prototype-and-cosine operation the index performs at enrolment.
+episodic:
+  n_way: 12
+  k_shot: 5
+  n_query: 10
+  episodes_per_epoch: 400
+  scale: 10.0
+
+train:
+  epochs: 30
+  # 8192 samples doubles activation memory against the old window.
+  batch_size: 192
+  lr: 0.0003
+  weight_decay: 0.05
+  warmup_epochs: 2
+  grad_clip: 5.0
+  amp: true
+  num_workers: 8
+  # Measured, not guessed. The barcode segment in this RNA002 data runs from
+  # about sample 1200 to about 8000, so a 4000 sample window starting at zero
+  # spends its first quarter on adapter and misses half the barcode. With that
+  # window the model never got above chance: 0.073 training accuracy and an EER
+  # of 0.50. Moving to 8192 with the first 1000 skipped took the same run to
+  # 0.730 training accuracy and a val EER of 0.296.
+  window: 8192
+  skip: 1000
+  # Training happens on the 3090 Ti. Throughput for the paper is measured on
+  # the A4000 and nowhere else.
+  device: cuda:0
+  log_every: 50

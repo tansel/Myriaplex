@@ -1,0 +1,17 @@
+# Data and environments, never in the repo
+data/
+.venv/
+tools/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Experiment outputs: JSON records, archived separately rather than committed
+results/
+
+# Run logs
+logs/
+
+# Packaging output
+build/
+*.egg-info/

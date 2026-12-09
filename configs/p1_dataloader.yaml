@@ -1,0 +1,30 @@
+# Phase 1: data pipeline acceptance run.
+experiment: p1_dataloader_throughput
+phase: 1
+
+data:
+  manifest: results/manifest.npz
+  # 4000 samples at 4 kHz is one second of signal from the read start. Tunable,
+  # because the adapter is a different length in RNA002 and RNA004.
+  window: 4000
+  skip: 0
+  # Dwell is preserved. Resampling is a Phase 6 ablation, never the default.
+  resample: false
+
+split:
+  protocol: cross_run
+  seed: 0
+  fracs: [0.7, 0.15, 0.15]
+
+loader:
+  batch_size: 256
+  num_workers: 8
+  prefetch_factor: 4
+  shuffle: true
+
+acceptance:
+  # Training at batch 256 on the 3090 Ti will not step faster than about ten
+  # times a second for an encoder this size, so the loader has to sustain a few
+  # thousand reads per second to stay off the critical path.
+  target_reads_per_s: 3000
+  max_rss_drift_gb: 0.5

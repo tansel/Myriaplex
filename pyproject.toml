@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "myriaplex"
+version = "0.1.0"
+description = "Retrieval-based demultiplexing of raw nanopore signal"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Tansel Ersavas", email = "tansel@tansel.org" }]
+keywords = ["nanopore", "demultiplexing", "direct RNA", "retrieval"]
+classifiers = [
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+
+# Deliberately not pinned to exact versions. The environment that produced the
+# paper's numbers is recorded per machine in results/environment_<host>.json,
+# which is the reproduction record; this list is what the package needs to run.
+dependencies = [
+  "numpy>=1.24",
+  "torch>=2.0",
+  "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+pod5 = ["pod5>=0.3"]
+slow5 = ["pyslow5>=1.0"]
+dev = ["pytest>=7"]
+
+[project.scripts]
+myriaplex = "myriaplex.cli:main"
+
+[project.urls]
+Source = "https://github.com/tansel/Myriaplex"
+
+[tool.setuptools.packages.find]
+include = ["myriaplex*"]

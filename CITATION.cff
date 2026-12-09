@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using these metadata."
+title: "Myriaplex: retrieval-based demultiplexing of raw nanopore signal"
+type: software
+authors:
+  - family-names: Ersavas
+    given-names: Tansel
+version: 0.1.0
+license: Apache-2.0
+repository-code: "https://github.com/tansel/Myriaplex"
+keywords:
+  - nanopore
+  - demultiplexing
+  - direct RNA
+  - retrieval
+abstract: >-
+  Myriaplex demultiplexes raw nanopore signal by embedding each read and
+  retrieving the nearest barcode from a reference index, instead of
+  classifying it with a fixed softmax head. Barcodes are reference data
+  rather than model parameters, so the index can be edited without
+  retraining for barcodes of a chemistry the encoder has seen, and reads
+  whose barcode is absent from the index can be rejected.
