@@ -48,5 +48,5 @@ say "  should be written up rather than quietly dropped."
 
 say "=== not automated further on purpose ==="
 say "  Installing a toolchain on a device that is not here, unattended and"
-say "  unverified, is how a bad number gets into a paper. The steps are in"
-say "  docs/tool_comparison.md; run them with someone watching."
+say "  unverified, is how a bad number gets into a paper. Install the"
+say "  toolchain by hand, with someone watching."
