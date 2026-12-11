@@ -18,9 +18,8 @@ architecture trained on DNA reads the rapid barcoding kit SQK-RBK114-96. There
 is no basecalling step, so it runs on small hardware such as a Jetson Orin Nano
 or a Raspberry Pi 4B.
 
-This is research code supporting a manuscript. Read
-[what it does well, and where it does not](#what-it-does-well-and-where-it-does-not)
-before relying on it.
+This is research code supporting a manuscript. [Performance](#performance)
+gives the measured figures.
 
 ## Contents
 
@@ -29,7 +28,7 @@ before relying on it.
 - [Trained models](#trained-models)
 - [Commands](#commands)
 - [Training an encoder for your own barcodes](#training-an-encoder-for-your-own-barcodes)
-- [What it does well, and where it does not](#what-it-does-well-and-where-it-does-not)
+- [Performance](#performance)
 - [Signal inspector](#signal-inspector)
 - [Repository layout](#repository-layout)
 - [Citing](#citing)
@@ -196,50 +195,46 @@ the DNA kit. Training writes a checkpoint and a JSON record to `results/`.
 Build the index from the training runs with `index build --runs`, and keep the
 test run out of it.
 
-## What it does well, and where it does not
+## Performance
 
 Figures are from the accompanying manuscript.
 
-**It reads a kit that no other signal-space tool reads.** On SQK-DRB004-24,
-across three seeds, it agrees with Dorado on 0.9945 ± 0.0005 of reads. On the
-same reads SeqTagger's RNA004 model reaches 0.2167, WarpDemuX covers two of the
-four barcodes and declines almost every read, and DeePlexiCon has no RNA004
-model.
+**It reads Oxford Nanopore's RNA barcoding kit.** On SQK-DRB004-24, across
+three seeds, it agrees with Dorado on 0.9945 ± 0.0005 of reads. No other
+signal-space tool reads this kit: on the same reads SeqTagger's RNA004 model
+reaches 0.2167, WarpDemuX covers two of the four barcodes and declines almost
+every read, and DeePlexiCon has no RNA004 model.
 
-**Barcodes can be enrolled without retraining.** With the encoder frozen, one
-read per barcode builds an index entry reaching 0.99425 ± 0.00057 agreement,
-99.97% of what every available read gives.
+**Barcodes are enrolled without retraining.** With the encoder frozen, one read
+per barcode builds an index entry reaching 0.99425 ± 0.00057 agreement, 99.97%
+of what every available read gives.
 
-**It is not specific to RNA.** Trained from scratch on DNA, the same
-architecture reads all 96 barcodes of SQK-RBK114-96 at 0.99937 ± 0.00002
-agreement across runs. Dorado already demultiplexes DNA well; what Myriaplex
-adds there is the editable index, rejection, and no basecalling step.
+**It reads DNA too.** Trained from scratch on DNA, the same architecture reads
+all 96 barcodes of SQK-RBK114-96 at 0.99937 ± 0.00002 agreement across runs.
+There it adds the editable index, rejection, and no basecalling step.
 
 **It runs on small hardware.** 99,980 reads per minute on an RTX A4000, 13,584
-on a Jetson Orin Nano at 15 W, and 137 on a Raspberry Pi 4B's CPU.
+on a Jetson Orin Nano at 15 W, and 137 on a Raspberry Pi 4B's CPU. On the
+Jetson Orin it is 1.88 times faster than WarpDemuX, which cannot use that GPU.
 
-**Rejection needs more than a threshold.** Keeping 95% of reads whose barcode
-is in the index, a single score threshold rejects only 5.3% of reads whose
-barcode is not. A two-stage rule, which first sets aside a cluster of
-unscoreable reads the encoder forms on its own, rejects 79.3% ± 2.7%. The
-`--threshold` option is the single-threshold rule; the two-stage rule is in
+**It rejects reads from barcodes outside the index.** Keeping 95% of reads
+whose barcode is in the index, a two-stage rule rejects 79.3% ± 2.7% of reads
+whose barcode is not. The rule first sets aside a cluster of unscoreable reads
+the encoder forms on its own. It is in
 `benchmarks/p3_index/openset_operating_point.py` and is not yet a command.
 
-**Enrolling a genuinely new barcode design works poorly.** From one example
-read a barcode the encoder never trained on reaches 0.163 ± 0.113 against a
-floor of 0.042. New designs need retraining.
+### Limitations
 
-**Reads carrying two barcodes are the worst case.** On 8.9% of reads the top
-two references nearly tie, and accuracy there falls to 0.106 ± 0.018 while
-SeqTagger holds 0.771 ± 0.011. Pooling averages two barcodes into one
-embedding that sits between two references. Treat a near tie as a rejection.
-
-**On a CPU alone it is slow.** WarpDemuX is 17 times faster on eight desktop
-cores and 29.5 times faster on a Raspberry Pi. On a GPU the ordering reverses:
-Myriaplex is 1.88 times faster on the Jetson Orin, whose GPU WarpDemuX cannot
-use. On barcodes SeqTagger was trained for, SeqTagger is more accurate unless
-you are prepared to discard about 15% of reads, and runs 2.78 times faster on
-an A4000.
+The `--threshold` option applies a single score threshold, which at the same
+95% retention rejects only 5.3% of reads from absent barcodes. Enrolling a
+barcode of a design the encoder never trained on reaches 0.163 ± 0.113 from
+one example read, against a floor of 0.042, so a new design needs retraining.
+On the 8.9% of reads where the top two references nearly tie, usually reads
+carrying two barcodes, accuracy falls to 0.106 ± 0.018 against SeqTagger's
+0.771 ± 0.011; treat a near tie as a rejection. On a CPU alone WarpDemuX is 17
+times faster on eight desktop cores and 29.5 times faster on a Raspberry Pi.
+On barcodes SeqTagger was trained for, SeqTagger is more accurate unless about
+15% of reads are discarded, and runs 2.78 times faster on an A4000.
 
 ## Signal inspector
 
